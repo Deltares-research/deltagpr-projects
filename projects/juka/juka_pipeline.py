@@ -10,6 +10,7 @@ from deltagpr import (
     edit_gp2_headers,
     list_gp2_files,
     prepare_from_gpz,
+    print_warnings_summary,
     process_gp2,
     tracklines_to_shape,
 )
@@ -44,6 +45,7 @@ process_gp2(gp2_files)
 qc_tracklines("03_apply_offsets")
 
 print("Done")
+print_warnings_summary()
 
 # QC: each qc_tracklines() call writes a shapefile to deltagpr_dir/tracklines/juka_<stage>.shp. 
 # Drag into QGIS and check that headers, cleaning and offsets each look correct.

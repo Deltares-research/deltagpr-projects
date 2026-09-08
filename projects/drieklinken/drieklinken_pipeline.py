@@ -1,0 +1,57 @@
+"""Drieklinken GPR processing pipeline: unzip raw survey, flatten GP2 files, process, QC, sort by channel."""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from deltagpr import (
+    clean_gp2_coordinates,
+    edit_gp2_headers,
+    list_gp2_files,
+    prepare_from_gpz,
+    print_warnings_summary,
+    process_gp2,
+    sort_gp2_by_channel,
+    tracklines_to_shape,
+)
+
+load_dotenv()
+folder = Path(os.environ["DRIEKLINKEN_FOLDER"])
+deltagpr_dir = prepare_from_gpz(next(folder.glob("*.gpz")), folder / "deltagpr")
+gp2_files = list_gp2_files(deltagpr_dir)
+
+
+def qc_tracklines(stage: str) -> None:
+    tracklines_to_shape(deltagpr_dir, deltagpr_dir / "tracklines" / f"drieklinken_{stage}.shp")
+
+
+qc_tracklines("00_raw")
+
+# Edit headers: rewrites the GP2 header fields (here just the GPS latency, 0.05 s)
+# so timestamps line up correctly with the recorded positions.
+print("Editing headers (latency = 0.05 s)")
+edit_gp2_headers(gp2_files, None, None, None, "0.05")
+qc_tracklines("01_edit_headers")
+
+# Clean coordinates: removes/fixes bad or duplicate GPS coordinates in each GP2 file.
+print("Cleaning coordinates")
+clean_gp2_coordinates(gp2_files)
+qc_tracklines("02_clean_coordinates")
+
+# Apply offsets: applies the antenna/GPS offset values stored in the header to the
+# actual position data, then zeroes the offset fields in the header so they aren't applied again.
+print("Applying offsets")
+process_gp2(gp2_files)
+qc_tracklines("03_apply_offsets")
+
+# Sort into chN folders, so lines end up grouped the way they were before flattening.
+print("Sorting lines into channel subfolders")
+sort_gp2_by_channel(deltagpr_dir, gp2_files)
+
+print("Done")
+print_warnings_summary()
+
+# QC: each qc_tracklines() call writes a shapefile to deltagpr_dir/tracklines/drieklinken_<stage>.shp.
+# Drag into QGIS and check that headers, cleaning and offsets each look correct.
+

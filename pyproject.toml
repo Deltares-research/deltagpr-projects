@@ -12,6 +12,8 @@ deltagpr = { path = "../DeltaGPR", editable = true }
 
 [tool.pixi.tasks]
 juka_pipeline = "python projects/juka/juka_pipeline.py"
+drieklinken_pipeline = "python projects/drieklinken/drieklinken_pipeline.py"
+profilepitgeophysics_pipeline = "python projects/profilepitgeophysics/profilepitgeophysics_pipeline.py"
 
 [tool.pixi.dependencies]
 pip = ">=25.0.1,<26"
