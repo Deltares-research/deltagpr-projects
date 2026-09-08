@@ -1,0 +1,45 @@
+# deltagpr-projects
+
+This repo keeps the [`deltagpr`](https://github.com/Deltares-research/DeltaGPR)
+library itself clean and generic, while storing the **project-specific
+processing flows** that use it here. Every survey/project gets its own folder
+under `projects/` with a script (or scripts) that document exactly how the
+GP2 data for that project was processed, so the result is reproducible later
+without digging through chat history or notebooks.
+
+## Structure
+
+```
+projects/
+    <project_name>/
+        <script>.py   # processing flow for that project
+```
+
+## Setup
+
+1. Install [pixi](https://pixi.sh/) if you don't have it yet.
+2. Clone this repo next to your local `DeltaGPR` clone (the pypi dependency
+   points at `../DeltaGPR`).
+3. From the repo root, install the environment:
+   ```
+   pixi install
+   ```
+4. Copy the environment template and fill in your local data folders:
+   ```
+   copy .env_example .env
+   ```
+   Edit `.env` and replace the dummy paths with the real folders on your
+   machine for each project (e.g. `JUKA_FOLDER=D:\Projects\Juka`).
+   `.env` is gitignored, so your local paths are never committed.
+5. Run a project script with pixi, e.g.:
+   ```
+   pixi run python projects/juka/juka_pipeline.py
+   ```
+
+## Adding a new project
+
+1. Create a new folder under `projects/<project_name>/`.
+2. Add an environment variable for its input folder to `.env_example` (with a
+   dummy value like `your/project/folder`) and to your own `.env`.
+3. Write the processing script, loading the folder with `load_dotenv()` and
+   `os.environ["<PROJECT>_FOLDER"]` instead of a hardcoded path.

@@ -1,0 +1,15 @@
+[project]
+authors = [{name = "roelanddeheld", email = "roelandnieboer@gmail.com"}]
+name = "deltagpr-projects"
+requires-python = ">= 3.11"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["win-64"]
+
+[tool.pixi.pypi-dependencies]
+deltagpr = { path = "../DeltaGPR", editable = true }
+
+[tool.pixi.dependencies]
+pip = ">=25.0.1,<26"
+python-dotenv = ">=1.0.1,<2"
