@@ -5,14 +5,19 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from deltagpr import list_gp2_files, prepare_from_gpz, tracklines_to_shape
-from deltagpr.clean_coordinates import clean_gp2_coordinates_in_place
-from deltagpr.headers import edit_gp2_headers_in_place
-from deltagpr.offsets import process_gp2_in_place
+from deltagpr import (
+    clean_gp2_coordinates,
+    edit_gp2_headers,
+    list_gp2_files,
+    prepare_from_gpz,
+    process_gp2,
+    tracklines_to_shape,
+)
 
 load_dotenv()
 folder = Path(os.environ["JUKA_FOLDER"])
 deltagpr_dir = prepare_from_gpz(next(folder.glob("*.gpz")), folder / "deltagpr")
+gp2_files = list_gp2_files(deltagpr_dir)
 
 
 def qc_tracklines(stage: str) -> None:
@@ -21,20 +26,25 @@ def qc_tracklines(stage: str) -> None:
 
 qc_tracklines("00_raw")
 
+# Edit headers: rewrites the GP2 header fields (here just the GPS latency, 0.05 s)
+# so timestamps line up correctly with the recorded positions.
 print("Editing headers (latency = 0.05 s)")
-for path in list_gp2_files(deltagpr_dir):
-    edit_gp2_headers_in_place(path, None, None, None, "0.05")
+edit_gp2_headers(gp2_files, None, None, None, "0.05")
 qc_tracklines("01_edit_headers")
 
+# Clean coordinates: removes/fixes bad or duplicate GPS coordinates in each GP2 file.
 print("Cleaning coordinates")
-for path in list_gp2_files(deltagpr_dir):
-    clean_gp2_coordinates_in_place(path)
+clean_gp2_coordinates(gp2_files)
 qc_tracklines("02_clean_coordinates")
 
+# Apply offsets: applies the antenna/GPS offset values stored in the header to the
+# actual position data, then zeroes the offset fields in the header so they aren't applied again.
 print("Applying offsets")
-for path in list_gp2_files(deltagpr_dir):
-    process_gp2_in_place(path)
+process_gp2(gp2_files)
 qc_tracklines("03_apply_offsets")
 
 print("Done")
+
+# QC: each qc_tracklines() call writes a shapefile to deltagpr_dir/tracklines/juka_<stage>.shp. 
+# Drag into QGIS and check that headers, cleaning and offsets each look correct.
 
