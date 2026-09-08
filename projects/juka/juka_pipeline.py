@@ -1,4 +1,4 @@
-"""Juka GPR processing pipeline: unzip raw survey, flatten GP2 files, process, QC."""
+"""Juka GPR processing pipeline: unzip raw survey, process, QC, and sort into channel subfolders."""
 
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ from deltagpr import (
     prepare_from_gpz,
     print_warnings_summary,
     process_gp2,
+    sort_gp2_by_channel,
     tracklines_to_shape,
 )
 
@@ -43,6 +44,10 @@ qc_tracklines("02_clean_coordinates")
 print("Applying offsets")
 process_gp2(gp2_files)
 qc_tracklines("03_apply_offsets")
+
+# Sort into channel subfolders named by channel and antenna frequency (e.g. ch1-250mhz).
+print("Sorting lines into channel subfolders")
+sort_gp2_by_channel(deltagpr_dir, gp2_files)
 
 print("Done")
 print_warnings_summary()

@@ -1,4 +1,4 @@
-"""Drieklinken GPR processing pipeline: unzip raw survey, flatten GP2 files, process, QC, sort by channel."""
+"""Drieklinken GPR processing pipeline: unzip raw survey, process, QC, and sort into channel subfolders."""
 
 import os
 from pathlib import Path
@@ -45,7 +45,7 @@ print("Applying offsets")
 process_gp2(gp2_files)
 qc_tracklines("03_apply_offsets")
 
-# Sort into chN folders, so lines end up grouped the way they were before flattening.
+# Sort into channel subfolders named by channel and antenna frequency (e.g. ch1-250mhz).
 print("Sorting lines into channel subfolders")
 sort_gp2_by_channel(deltagpr_dir, gp2_files)
 
