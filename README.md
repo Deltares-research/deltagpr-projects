@@ -1,11 +1,14 @@
 # deltagpr-projects
 
-This repo keeps the [`deltagpr`](https://github.com/Deltares-research/DeltaGPR)
-library itself clean and generic, while storing the **project-specific
-processing flows** that use it here. Every survey/project gets its own folder
-under `projects/` with a script (or scripts) that document exactly how the
-GP2 data for that project was processed, so the result is reproducible later
-without digging through chat history or notebooks.
+[![License: MIT](https://img.shields.io/pypi/l/imod)](https://choosealicense.com/licenses/mit)
+[![Lifecycle: experimental](https://lifecycle.r-lib.org/articles/figures/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+[![Formatting: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
+<img src="docs/assets/deltagpr_logo.png" alt="DeltaGPR Logo" width="100" align="left">
+
+This repo keeps the [`deltagpr`](https://github.com/Deltares-research/DeltaGPR) library itself clean and generic, while storing the **project-specific processing flows** that use it here. Every survey/project gets its own folder under `projects/` with a script (or scripts) that document exactly how the GP2 data for that project was processed, so the result is reproducible later without digging through chat history or notebooks.
+
+<br clear="left"/>
 
 ## Structure
 
@@ -28,6 +31,7 @@ projects/
    ```
    copy .env_example .env
    ```
+
    Edit `.env` and replace the dummy paths with the real folders on your
    machine for each project (e.g. `JUKA_FOLDER=D:\Projects\Juka`).
    `.env` is gitignored, so your local paths are never committed.
