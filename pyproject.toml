@@ -10,6 +10,9 @@ platforms = ["win-64"]
 [tool.pixi.pypi-dependencies]
 deltagpr = { path = "../DeltaGPR", editable = true }
 
+[tool.pixi.tasks]
+juka_pipeline = "python projects/juka/juka_pipeline.py"
+
 [tool.pixi.dependencies]
 pip = ">=25.0.1,<26"
 python-dotenv = ">=1.0.1,<2"
