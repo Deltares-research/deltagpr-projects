@@ -1,74 +1,74 @@
 # deltagpr-projects
 
-[![License: MIT](https://img.shields.io/pypi/l/imod)](https://choosealicense.com/licenses/mit)
-[![Lifecycle: experimental](https://lifecycle.r-lib.org/articles/figures/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html)
-[![Formatting: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+This repo contains the project-specific processing scripts that use the generic DeltaGPR library. Keep the library generic in DeltaGPR; keep the survey-specific workflow here.
 
-<img src="docs/deltagpr_logo.png" alt="DeltaGPR Logo" width="100" align="left">
+## What belongs where
 
-This repo keeps the [`deltagpr`](https://github.com/Deltares-research/DeltaGPR) library itself clean and generic, while storing the **project-specific processing flows** that use it here. Every survey/project gets its own folder under `projects/` with an explicit script that documents how that survey was processed. These scripts are intentionally editable project records, so non-standard choices remain reproducible later.
-
-<br clear="left"/>
-
-## Structure
-
-```
-projects/
-    <project_name>/
-   <script>.py   # reproducible processing flow for that project
-```
+- DeltaGPR: generic tools for GP2 cleanup, offsets, QC, and NAP conversion.
+- deltagpr-projects: survey/project scripts such as Juka, Drieklinken, and ProfilePitGeophysics.
 
 ## Setup
 
-1. Install [pixi](https://pixi.sh/) if you don't have it yet.
-2. Clone this repo next to your local `DeltaGPR` clone (the pypi dependency
-   points at `../DeltaGPR`).
-3. From the repo root, install the environment:
+1. Install Pixi: https://pixi.sh/
+2. Clone both repositories side by side:
+   ```bash
+   git clone https://github.com/Deltares-research/DeltaGPR.git
+   git clone https://github.com/Deltares-research/deltagpr-projects.git
    ```
+3. From the `deltagpr-projects` folder, install the environment:
+   ```bash
    pixi install
    ```
-4. Copy the environment template and fill in your local data folders:
-   ```
+4. Copy the example environment file and fill in your local folder paths:
+   ```bash
    copy .env_example .env
    ```
-   On Linux, use:
-   ```
+   On Linux/macOS:
+   ```bash
    cp .env_example .env
    ```
-
-   Edit `.env` and replace the dummy paths with the real folders on your
-   machine for each project (e.g. `JUKA_FOLDER=D:\Projects\Juka`).
-   `.env` is gitignored, so your local paths are never committed.
-5. Run a project script with pixi, e.g.:
-   ```
-   pixi run juka_pipeline
+5. Edit `.env` and set the folder variables used by each project, for example:
+   ```env
+   JUKA_FOLDER=D:/Projects/Juka
    ```
 
-   Available project tasks are:
-   ```
-   pixi run drieklinken_pipeline
-   pixi run juka_pipeline
-   pixi run profilepitgeophysics_pipeline
-   ```
+## Use the project scripts
 
-   To run the generic DeltaGPR pipeline command from this environment, open a
-   Pixi shell, move to a folder with one or more `.gpz` files, and use:
-   ```
-   pixi shell
-   cd path/to/folder-with-gpz-files
-   deltagpr_pipeline
-   ```
+Run a project-specific workflow with Pixi:
 
-   The standalone Windows executable is built from the sibling `DeltaGPR` repo as
-   `dist/deltagpr_pipeline.exe`; copy it next to the `.gpz` files you want to
-   process. A native Linux executable must be built on Linux and is written as
-   `dist/deltagpr_pipeline`.
+```bash
+pixi run juka_pipeline
+pixi run drieklinken_pipeline
+pixi run profilepitgeophysics_pipeline
+```
+
+Each script is the reproducible workflow for that survey. If a survey needs a custom antenna height or other project-specific choice, edit that script before running it.
+
+## Use the generic DeltaGPR tools
+
+From a folder containing one or more `.gpz` files, run:
+
+```bash
+pixi shell
+cd path/to/folder-with-gpz-files
+deltagpr_pipeline
+```
+
+This is the generic batch-processing entry point from the `DeltaGPR` library.
+
+## AHN conversion
+
+AHN conversion is kept separate from the main processing flow. For Juka:
+
+```bash
+pixi run python projects/juka/juka_ahn_convert.py
+```
+
+This converts AHN GeoTIFFs to Surfer `.grd` files next to the source TIFFs.
 
 ## Adding a new project
 
 1. Create a new folder under `projects/<project_name>/`.
-2. Add an environment variable for its input folder to `.env_example` (with a
-   dummy value like `your/project/folder`) and to your own `.env`.
-3. Write the processing script with the exact processing steps for that project,
-   loading the folder with `load_dotenv()` and `os.environ["<PROJECT>_FOLDER"]`
-   instead of a hardcoded path.
+2. Add the corresponding environment variable to `.env_example` and your local `.env`.
+3. Write a project script that loads the folder with `load_dotenv()` and `os.environ["<PROJECT>_FOLDER"]`.
+4. Keep the script explicit and reproducible.

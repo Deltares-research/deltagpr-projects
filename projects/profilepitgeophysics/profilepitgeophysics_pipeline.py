@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from deltagpr import (
 	clean_gp2_coordinates,
 	edit_gp2_headers,
+	gp2_heights_to_nap,
 	prepare_from_gpz,
 	print_warnings_summary,
 	process_gp2,
@@ -18,6 +19,14 @@ from deltagpr import (
 
 load_dotenv()
 folder = Path(os.environ["PROFILEPITGEOPHYSICS_FOLDER"])
+
+# CHECK THIS PER SURVEY. This script assumes the GGA heights in the .gp2 files are
+# the GNSS antenna position and have NOT been reduced to ground level, so the
+# antenna height below is subtracted here. Verify it before trusting the heights:
+# the Topcon applies the antenna height when it stores a topo point, but not to the
+# position stream the GPR records. Set to 0.0 if the heights are already reduced.
+antenna_height = 1.00
+
 gpz_file = next(folder.glob("*.gpz"))
 deltagpr_dir, gp2_files = prepare_from_gpz(gpz_file)
 start_processing_log(deltagpr_dir)
@@ -29,11 +38,12 @@ def qc_tracklines(stage: str) -> None:
 
 qc_tracklines("00_raw")
 
-# Edit headers: rewrites the GP2 header fields (here just the GPS latency, 0.05 s)
-# so timestamps line up correctly with the recorded positions.
+# Edit headers: rewrites the GP2 header fields (GPS latency 0.05 s and the vertical
+# antenna offset) so timestamps line up correctly with the recorded positions and the
+# heights get reduced to ground level by the offset step below.
 latency = "0.05"
-print(f"Editing headers (latency = {latency} s)")
-edit_gp2_headers(gp2_files, None, None, None, latency)
+print(f"Editing headers (latency = {latency} s, z offset = {antenna_height:.2f} m)")
+edit_gp2_headers(gp2_files, None, None, f"{antenna_height:.2f}", latency)
 qc_tracklines("01_edit_headers")
 
 # Clean coordinates: removes/fixes bad or duplicate GPS coordinates in each GP2 file.
@@ -46,6 +56,10 @@ qc_tracklines("02_clean_coordinates")
 print("Applying offsets")
 process_gp2(gp2_files)
 qc_tracklines("03_apply_offsets")
+
+# Convert GGA heights from ellipsoidal (ETRS89) to NAP using the NLGEO2018 geoid model.
+print("Converting heights to NAP")
+gp2_heights_to_nap(gp2_files)
 
 # Sort into channel subfolders named by channel and antenna frequency (e.g. ch1-250mhz).
 print("Sorting lines into channel subfolders")
