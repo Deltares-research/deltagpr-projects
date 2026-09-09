@@ -6,32 +6,34 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from deltagpr import (
-    clean_gp2_coordinates,
-    edit_gp2_headers,
-    list_gp2_files,
-    prepare_from_gpz,
-    print_warnings_summary,
-    process_gp2,
-    sort_gp2_by_channel,
-    tracklines_to_shape,
+	clean_gp2_coordinates,
+	edit_gp2_headers,
+	prepare_from_gpz,
+	print_warnings_summary,
+	process_gp2,
+	sort_gp2_by_channel,
+	start_processing_log,
+	tracklines_to_shape,
 )
 
 load_dotenv()
 folder = Path(os.environ["PROFILEPITGEOPHYSICS_FOLDER"])
-deltagpr_dir = prepare_from_gpz(next(folder.glob("*.gpz")), folder / "deltagpr")
-gp2_files = list_gp2_files(deltagpr_dir)
+gpz_file = next(folder.glob("*.gpz"))
+deltagpr_dir, gp2_files = prepare_from_gpz(gpz_file)
+start_processing_log(deltagpr_dir)
 
 
 def qc_tracklines(stage: str) -> None:
-    tracklines_to_shape(deltagpr_dir, deltagpr_dir / "tracklines" / f"profilepitgeophysics_{stage}.shp")
+	tracklines_to_shape(deltagpr_dir, deltagpr_dir / "tracklines" / f"profilepitgeophysics_{stage}.shp")
 
 
 qc_tracklines("00_raw")
 
 # Edit headers: rewrites the GP2 header fields (here just the GPS latency, 0.05 s)
 # so timestamps line up correctly with the recorded positions.
-print("Editing headers (latency = 0.05 s)")
-edit_gp2_headers(gp2_files, None, None, None, "0.05")
+latency = "0.05"
+print(f"Editing headers (latency = {latency} s)")
+edit_gp2_headers(gp2_files, None, None, None, latency)
 qc_tracklines("01_edit_headers")
 
 # Clean coordinates: removes/fixes bad or duplicate GPS coordinates in each GP2 file.

@@ -3,5 +3,19 @@
 .pixi
 *.egg-info
 
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
 # local environment variables (project data folders)
 .env
+
+# Generated processing outputs
+**/*_deltagpr/
+**/tracklines/
+**/offset corrected/
+**/offset_corrected/
+**/clean_coordinates/
+**/edit_headers/
+**/shapefile/

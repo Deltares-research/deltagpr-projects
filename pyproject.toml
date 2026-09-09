@@ -5,12 +5,13 @@ requires-python = ">= 3.11"
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
-platforms = ["win-64"]
+platforms = ["linux-64", "win-64"]
 
 [tool.pixi.pypi-dependencies]
 deltagpr = { path = "../DeltaGPR", editable = true }
 
 [tool.pixi.tasks]
+deltagpr_pipeline = "deltagpr_pipeline"
 juka_pipeline = "python projects/juka/juka_pipeline.py"
 drieklinken_pipeline = "python projects/drieklinken/drieklinken_pipeline.py"
 profilepitgeophysics_pipeline = "python projects/profilepitgeophysics/profilepitgeophysics_pipeline.py"
