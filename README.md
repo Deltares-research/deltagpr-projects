@@ -44,6 +44,8 @@ pixi run profilepitgeophysics_pipeline
 
 Each script is the reproducible workflow for that survey. If a survey needs a custom antenna height or other project-specific choice, edit that script before running it.
 
+Each pipeline script sets an `antenna_height` variable near the top. This is subtracted from the GNSS heights, because the GGA sentences the GPR records are the antenna position: the receiver only applies the antenna height when its field software stores a topo point, not to the position stream. Verify this per survey and set the variable to `0.0` if the heights are already reduced to ground level. The pipeline then converts the heights from ellipsoidal (ETRS89) to NAP using the NLGEO2018 geoid model.
+
 ## Use the generic DeltaGPR tools
 
 From a folder containing one or more `.gpz` files, run:
@@ -56,6 +58,12 @@ deltagpr_pipeline
 
 This is the generic batch-processing entry point from the `DeltaGPR` library.
 
+The generic executable uses a default antenna height of `1.0 m`. If your survey needs a different value, run:
+
+```bash
+deltagpr_pipeline --antenna-height 1.25
+```
+
 ## AHN conversion
 
 AHN conversion is kept separate from the main processing flow. For Juka:
@@ -64,7 +72,7 @@ AHN conversion is kept separate from the main processing flow. For Juka:
 pixi run python projects/juka/juka_ahn_convert.py
 ```
 
-This converts AHN GeoTIFFs to Surfer `.grd` files next to the source TIFFs.
+This converts AHN GeoTIFFs to Surfer `.grd` files next to the source TIFFs. The folder holding the TIFFs comes from `JUKA_TIFF_FOLDER` in your `.env`. Existing `.grd` files are skipped, so re-running is harmless.
 
 ## Adding a new project
 
