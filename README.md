@@ -5,7 +5,7 @@ This repo contains the project-specific processing scripts that use the generic 
 ## What belongs where
 
 - DeltaGPR: generic tools for GP2 cleanup, offsets, QC, and NAP conversion.
-- deltagpr-projects: survey/project scripts such as Juka, Drieklinken, and ProfilePitGeophysics.
+- deltagpr-projects: survey/project scripts such as Juka, Drieklinken, ProfilePitGeophysics, and Mars RIMFAX.
 
 ## Setup
 
@@ -73,6 +73,24 @@ pixi run python projects/juka/juka_ahn_convert.py
 ```
 
 This converts AHN GeoTIFFs to Surfer `.grd` files next to the source TIFFs. The folder holding the TIFFs comes from `JUKA_TIFF_FOLDER` in your `.env`. Existing `.grd` files are skipped, so re-running is harmless.
+
+## Mars RIMFAX to SEG-Y
+
+Downloads radar data from NASA's Perseverance rover (RIMFAX) and writes SEG-Y files:
+
+```bash
+pixi run mars_rimfax_convert
+```
+
+1. Set `MARS_RIMFAX_FOLDER` in `.env` to the folder where the SEG-Y files should go.
+2. In `projects/mars/mars_rimfax_convert.py`, set `sols` to the mission days you
+   want (see the PDS catalog linked in the script) and `modes` to any of
+   `"shallow"`, `"surface"`, `"deep"`.
+
+Downloaded CSVs are cached in a `cdr` subfolder, so reruns don't download again.
+Each mode gets its own SEG-Y file per sol, with sampling interval, time, and rover
+position (Mars longitude/latitude in arcseconds) in the headers. See the DeltaGPR
+README for details on the SEG-Y layout.
 
 ## Adding a new project
 

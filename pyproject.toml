@@ -15,6 +15,7 @@ deltagpr_pipeline = "deltagpr_pipeline"
 juka_pipeline = "python projects/juka/juka_pipeline.py"
 drieklinken_pipeline = "python projects/drieklinken/drieklinken_pipeline.py"
 profilepitgeophysics_pipeline = "python projects/profilepitgeophysics/profilepitgeophysics_pipeline.py"
+mars_rimfax_convert = "python projects/mars/mars_rimfax_convert.py"
 
 [tool.pixi.dependencies]
 pip = ">=25.0.1,<26"
